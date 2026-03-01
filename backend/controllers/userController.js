@@ -115,11 +115,14 @@ exports.forgotPassword = catchAsyncErrors(async (req, res, next) => {
 
   await user.save({ validateBeforeSave: false });
 
-  const resetPasswordUrl = `${req.protocol}://${req.get(
-    "host"
-  )}/api/v1/password/reset/${resetToken}`;
+  // ✅ IMPORTANT FIX
+  const resetPasswordUrl = `http://localhost:3000/password/reset/${resetToken}`;
 
-  const message = `Your password reset link is:\n\n${resetPasswordUrl}\n\nIf you did not request this, please ignore this email.`;
+  const message = `Your password reset link is:
+
+${resetPasswordUrl}
+
+If you did not request this, please ignore this email.`;
 
   try {
     await sendEmail({

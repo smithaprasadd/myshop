@@ -1,0 +1,91 @@
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 30px;
+  background: #111;
+  color: white;
+   position: sticky;   /* 🔥 ADD */
+  top: 0;             /* 🔥 ADD */
+  z-index: 1000;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.nav-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.admin-badge {
+  background: gold;
+  color: black;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.dropdown {
+  position: absolute;
+  top: 45px;
+  right: 0;
+  background: white;
+  color: black;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  width: 160px;
+  padding: 10px 0;
+  z-index:999;
+}
+
+.dropdown a,
+.dropdown button {
+  display: block;
+  width: 100%;
+  padding: 10px 15px;
+  text-decoration: none;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: 13px;
+  color: black;
+}
+
+.dropdown a:hover {
+  background: #f5f5f5;
+}
+
+.dropdown button:hover {
+  background: #ffe5e5;
+  color: red;
+}
+
+.nav-user-wrapper {
+  position: relative;
+}
+
+.login-link {
+  color: white;
+  text-decoration: none;
+}
+.dropdown button {
+  width: 100%;
+  padding: 10px 15px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.dropdown button:hover {
+  background: #ffe5e5;
+  color: red;
+}

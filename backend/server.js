@@ -1,4 +1,6 @@
+const cors=require("cors");
 const app = require("./app");
+app.use(cors());
 const dotenv = require("dotenv");
 const connectDatabase = require("./config/database");
 
@@ -15,7 +17,7 @@ process.on("uncaughtException", (err) => {
 console.log("DB_URL =", process.env.DB_URL);
 console.log("Starting server...");
 
-let server;
+let server; 
 
 // Connect DB and start server
 const startServer = async () => {

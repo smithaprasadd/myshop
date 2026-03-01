@@ -3,19 +3,41 @@ const ErrorHandler = require("../utils/errorhand");
 const catchAsyncErrors = require("../middleware/catchAsyncErrors");
 const ApiFeatures = require("../utils/apifeatures");
 
-// CREATE PRODUCT
+// ==========================================
+// CREATE PRODUCT (ADMIN)
+// ==========================================
 exports.createProduct = catchAsyncErrors(async (req, res, next) => {
-  const product = await Product.create(req.body);
+
+  if (!req.file) {
+    return next(new ErrorHandler("Image is required", 400));
+  }
+
+  const imageUrl = `/uploads/${req.file.filename}`;
+
+  const product = await Product.create({
+    name: req.body.name,
+    price: req.body.price,
+    description: req.body.description,
+    category: req.body.category,
+    stock: req.body.stock,
+    user: req.user._id,
+    images: [
+      {
+        public_id: req.file.filename,
+        url: imageUrl,
+      },
+    ],
+  });
 
   res.status(201).json({
     success: true,
     product,
   });
 });
-
+// ==========================================
 // GET ALL PRODUCTS
+// ==========================================
 exports.getAllproducts = catchAsyncErrors(async (req, res, next) => {
-  
   const resultPerPage = 5;
 
   const apiFeature = new ApiFeatures(Product.find(), req.query)
@@ -31,7 +53,9 @@ exports.getAllproducts = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-// GET PRODUCT DETAILS
+// ==========================================
+// GET SINGLE PRODUCT
+// ==========================================
 exports.getProductDetails = catchAsyncErrors(async (req, res, next) => {
   const product = await Product.findById(req.params.id);
 
@@ -45,7 +69,9 @@ exports.getProductDetails = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-// UPDATE PRODUCT
+// ==========================================
+// UPDATE PRODUCT (ADMIN)
+// ==========================================
 exports.updateProduct = catchAsyncErrors(async (req, res, next) => {
   let product = await Product.findById(req.params.id);
 
@@ -64,7 +90,9 @@ exports.updateProduct = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-// DELETE PRODUCT
+// ==========================================
+// DELETE PRODUCT (ADMIN)
+// ==========================================
 exports.deleteProduct = catchAsyncErrors(async (req, res, next) => {
   const product = await Product.findById(req.params.id);
 
@@ -79,9 +107,17 @@ exports.deleteProduct = catchAsyncErrors(async (req, res, next) => {
     message: "Product deleted successfully",
   });
 });
+// ==========================================
 // CREATE OR UPDATE REVIEW
+// ==========================================
 exports.createProductReview = catchAsyncErrors(async (req, res, next) => {
   const { rating, comment, productId } = req.body;
+
+  const product = await Product.findById(productId);
+
+  if (!product) {
+    return next(new ErrorHandler("Product not found", 404));
+  }
 
   const review = {
     user: req.user._id,
@@ -90,32 +126,22 @@ exports.createProductReview = catchAsyncErrors(async (req, res, next) => {
     comment,
   };
 
-  const product = await Product.findById(productId);
-
-  if (!product) {
-    return next(new ErrorHandler("Product not found", 404));
-  }
-
-  // check if user already reviewed
   const isReviewed = product.reviews.find(
     (rev) => rev.user.toString() === req.user._id.toString()
   );
 
   if (isReviewed) {
-    // update review
     product.reviews.forEach((rev) => {
       if (rev.user.toString() === req.user._id.toString()) {
-        rev.rating = rating;
+        rev.rating = Number(rating);
         rev.comment = comment;
       }
     });
   } else {
-    // add new review
     product.reviews.push(review);
     product.numOfReviews = product.reviews.length;
   }
 
-  // calculate average rating
   product.ratings =
     product.reviews.reduce((acc, item) => acc + item.rating, 0) /
     product.reviews.length;
@@ -127,7 +153,10 @@ exports.createProductReview = catchAsyncErrors(async (req, res, next) => {
     message: "Review submitted successfully",
   });
 });
-// GET ALL REVIEWS OF A PRODUCT
+
+// ==========================================
+// GET PRODUCT REVIEWS
+// ==========================================
 exports.getProductReviews = catchAsyncErrors(async (req, res, next) => {
   const product = await Product.findById(req.query.id);
 
@@ -141,7 +170,9 @@ exports.getProductReviews = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
+// ==========================================
 // DELETE REVIEW
+// ==========================================
 exports.deleteReview = catchAsyncErrors(async (req, res, next) => {
   const product = await Product.findById(req.query.productId);
 
@@ -153,79 +184,19 @@ exports.deleteReview = catchAsyncErrors(async (req, res, next) => {
     (rev) => rev._id.toString() !== req.query.id.toString()
   );
 
-  let ratings = 0;
-  if (reviews.length > 0) {
-    ratings =
-      reviews.reduce((acc, item) => acc + item.rating, 0) / reviews.length;
-  }
+  product.reviews = reviews;
+  product.numOfReviews = reviews.length;
 
-  const numOfReviews = reviews.length;
+  product.ratings =
+    reviews.length === 0
+      ? 0
+      : reviews.reduce((acc, item) => acc + item.rating, 0) /
+        reviews.length;
 
-  await Product.findByIdAndUpdate(
-    req.query.productId,
-    {
-      reviews,
-      ratings,
-      numOfReviews,
-    },
-    {
-      new: true,
-      runValidators: true,
-      usefindAndModify:false,
-    }
-  );
+  await product.save({ validateBeforeSave: false });
 
   res.status(200).json({
     success: true,
     message: "Review deleted successfully",
   });
 });
-//get all reviews
-exports.getProductReviews=catchAsyncErrors(async(req,res,next)=>{
-  const product=await Product.findById(req,query.id);
-  if(!product){
-    return next(new ErrorHandler("product not found",404));
-
-  }
-  res.status(200).json({
-    success:true,
-    reviews:product.reviews,
-
-  });
-
-});
-exports.createProductReview=catchAsyncErrors(async(req,res,next)=>{
-  const {rating,comment,productId}=req.body
- 
-  const review={
-    user:req.user._id,
-    name:req.body.name,
-    rating:Number(rating),
-    comment,
-  };
-  const product=await Product.findbiId(productId);
-  const isReviewed=product.reviews.find(rev=> rev.user.toString()===req.user._id.toString())
-  if(isReviewed){
-product.reviews.forEach(rev=>{
-  if(rev.user.toString()===req.user._id.toString())
-  rev.rating=rating,
-  rev.comment=comment;
-});
-  }
-  else{
-    product.reviews.push(review);
-    product.numOfReviews=product.reviews.length
-  }
-  let avg=0;
-  product.ratings=product.reviews.forEach(rev=>{
-    avg=avg+rev.rating
-  })/product.reviews.length;
-  await product.save({validateBeforeSave:false});
-  res.status(200).json({
-    success:true,
-    
-  });
-});
-
-
-

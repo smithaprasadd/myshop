@@ -6,7 +6,12 @@ const sendToken = (user, statusCode, res) => {
   res.status(statusCode).json({
     success: true,
     token,
-    user,
+    user:{
+      _id:user._id,
+      name:user.name,
+      email:user.email,
+      role:user.role,
+    },
   });
 };
 

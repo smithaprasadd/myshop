@@ -1,0 +1,54 @@
+.productsPage {
+  padding: 40px;
+}
+
+.productsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 25px;
+}
+
+.productCard {
+  background: white;
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.productCard:hover {
+  transform: translateY(-5px);
+}
+
+.productCard img {
+  width: 100%;
+  height: 180px;
+  object-fit: contain;
+}
+
+.productCard h3 {
+  font-size: 16px;
+  margin: 10px 0;
+}
+
+.productCard p {
+  color: #e84118;
+  font-weight: bold;
+}
+
+.productCard button {
+  margin-top: 10px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  background: #e84118;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.productCard button:hover {
+  background: #c23616;
+}

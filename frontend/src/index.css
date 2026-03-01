@@ -1,20 +1,20 @@
-html, body, #root {
-  height: 100%;
+* {
   margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
 }
 
 body {
-  background-color: #bdbdbd;
+  background: #f5f6fa;
+  color: #2f3640;
 }
 
-/* App layout */
-.app-container {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+a {
+  text-decoration: none;
+  color: inherit;
 }
 
-/* Page content area */
-.main-content {
-  flex: 1;   /* pushes footer to bottom */
+ul {
+  list-style: none;
 }
