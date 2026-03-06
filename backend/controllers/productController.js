@@ -38,19 +38,43 @@ exports.createProduct = catchAsyncErrors(async (req, res, next) => {
 // GET ALL PRODUCTS
 // ==========================================
 exports.getAllproducts = catchAsyncErrors(async (req, res, next) => {
-  const resultPerPage = 5;
+  console.log("GET ALL PRODUCTS - Query params:", req.query);
+  
+  // If there's a keyword, don't paginate to show all search results
+  const keyword = req.query.keyword;
+  
+  if (keyword) {
+    // Search without pagination
+    const apiFeature = new ApiFeatures(Product.find(), req.query)
+      .search()
+      .filter();
 
-  const apiFeature = new ApiFeatures(Product.find(), req.query)
-    .search()
-    .filter()
-    .pagination(resultPerPage);
+    const products = await apiFeature.query;
+    
+    console.log(`Found ${products.length} products for keyword: "${keyword}"`);
 
-  const products = await apiFeature.query;
+    res.status(200).json({
+      success: true,
+      products,
+      count: products.length,
+    });
+  } else {
+    // Regular listing with pagination
+    const resultPerPage = 20;
 
-  res.status(200).json({
-    success: true,
-    products,
-  });
+    const apiFeature = new ApiFeatures(Product.find(), req.query)
+      .search()
+      .filter()
+      .pagination(resultPerPage);
+
+    const products = await apiFeature.query;
+
+    res.status(200).json({
+      success: true,
+      products,
+      count: products.length,
+    });
+  }
 });
 
 // ==========================================

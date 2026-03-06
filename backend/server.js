@@ -1,11 +1,13 @@
+const dotenv = require("dotenv");
+require("dotenv").config();
 const cors=require("cors");
 const app = require("./app");
 app.use(cors());
-const dotenv = require("dotenv");
+
 const connectDatabase = require("./config/database");
 
 // Load env variables
-dotenv.config({ path: "backend/config/config.env" });
+
 
 // Handle uncaught exceptions
 process.on("uncaughtException", (err) => {

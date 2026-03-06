@@ -46,17 +46,19 @@ const orderSchema=new mongoose.Schema({
      required:true,
    },
    paymentInfo:{
-    id:{ type:String, required:true,
+    id:{ type:String, required:false,
 
     },
     status:{
-         type:String, required:true,
+         type:String, 
+         required:false,
+         default:"Cash on Delivery"
     }
 
    },
    paidAt:{
     type:Date,
-    required:true,
+    required:false,
    },
    taxPrice:{
     type:Number,

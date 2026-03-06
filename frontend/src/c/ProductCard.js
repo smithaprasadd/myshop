@@ -1,7 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
-import "./ProductCard.css";
 
 const ProductCard = ({ product }) => {
 
@@ -37,26 +36,33 @@ const ProductCard = ({ product }) => {
   };
 
   return (
-    <div className="productCard">
-     <img
-  src={
-    product.images?.[0]?.url
-      ? `http://localhost:4000${product.images[0].url}`
-      : "/placeholder.png"
-  }
-  alt={product.name}
-/>
-      <div className="productCardBody">
-        <h3>{product.name}</h3>
-        <p className="price">₹{product.price}</p>
+    <div className="card bg-base-100 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
+      <figure className="px-4 pt-4">
+        <img
+          src={
+            product.images?.[0]?.url
+              ? `http://localhost:4000${product.images[0].url}`
+              : "/placeholder.png"
+          }
+          alt={product.name}
+          className="rounded-xl h-48 w-full object-cover"
+        />
+      </figure>
+      <div className="card-body">
+        <h3 className="card-title text-lg">{product.name}</h3>
+        <p className="text-2xl font-bold text-primary">₹{product.price}</p>
 
-        <div className="productButtons">
-          <Link to={`/product/${product._id}`}>
-            <button className="viewBtn">View Details</button>
+        <div className="card-actions justify-between mt-4">
+          <Link to={`/product/${product._id}`} className="flex-1">
+            <button className="btn btn-outline btn-primary btn-sm w-full hover:scale-105 transition-transform">
+              View Details
+            </button>
           </Link>
 
-          {/* ✅ NEW BUTTON */}
-          <button className="cartBtn" onClick={addToCartHandler}>
+          <button 
+            className="btn btn-primary btn-sm flex-1 hover:scale-105 transition-transform" 
+            onClick={addToCartHandler}
+          >
             Add to Cart
           </button>
         </div>
